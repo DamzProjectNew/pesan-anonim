@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pesan Anonim</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body { font-family: sans-serif; padding: 20px; max-width: 500px; margin: auto; background-color: #fafafa; }
+    textarea { width: 100%; height: 100px; margin-bottom: 10px; padding: 10px; box-sizing: border-box; border-radius: 8px; border: 1px solid #ccc; }
+    button { width: 100%; padding: 12px; background: #000; color: #fff; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    .pesan-box { background: #fff; padding: 15px; margin-top: 15px; border-radius: 8px; border: 1px solid #eee; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .waktu { font-size: 0.8rem; color: #888; margin-top: 5px; }
+  </style>
+</head>
+<body>
+
+  <h2>Kirim Pesan Anonim 🤫</h2>
+  <textarea id="pesanInput" placeholder="Tulis sesuatu secara rahasia..."></textarea>
+  <button onclick="kirimPesan()">Kirim Pesan</button>
+
+  <h3>Daftar Pesan Terbaru:</h3>
+  <div id="daftarPesan"></div>
+
+  <script>
+    // GANTI BAGIAN DI BAWAH INI DENGAN DATA DARI SUPABASE KAMU
+    const supabaseUrl = 'https://plutvounzbmrpuzxawpk.supabase.co/rest/v1/';
+    const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBsdXR2b3VuemJtcnB1enhhd3BrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQwMzQ2MzIsImV4cCI6MjA5OTYxMDYzMn0.gMpKjxbiEkegkcukgu1WzEzlDT3Mhh2VtvsQFn5W8YE';
+    
+    const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+
+    async function ambilPesan() {
+      const divPesan = document.getElementById('daftarPesan');
+      divPesan.innerHTML = '<p style="color: #888;">Memuat pesan...</p>';
+      
+      const { data, error } = await supabase
+        .from('anonymous_messages')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (data) {
+        divPesan.innerHTML = '';
+        data.forEach(item => {
+          const waktu = new Date(item.created_at).toLocaleString('id-ID');
+          divPesan.innerHTML += `
+            <div class="pesan-box">
+              <div style="font-weight: bold; color: #333;">@anonim</div>
+              <p style="margin: 5px 0 0 0; word-break: break-all;">${item.message}</p>
+              <div class="waktu">${waktu}</div>
+            </div>`;
+        });
+      }
+    }
+
+    async function kirimPesan() {
+      const input = document.getElementById('pesanInput');
+      const teks = input.value.trim();
+      if (!teks) return alert('Pesan tidak boleh kosong!');
+
+      const { error } = await supabase
+        .from('anonymous_messages')
+        .insert([{ message: teks }]);
+
+      if (error) {
+        alert('Gagal mengirim pesan!');
+      } else {
+        input.value = '';
+        ambilPesan();
+      }
+    }
+
+    ambilPesan();
+  </script>
+
+</body>
+</html>
+
